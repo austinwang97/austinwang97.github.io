@@ -235,10 +235,13 @@
   }).catch(() => {});
   // Spotify, via a small Cloudflare Worker (source in worker/now-playing.js) that holds the token.
   const NP_URL = 'https://now-playing.austinwang00.workers.dev/';
+  const artCache = {};
   async function nowPlaying() {
     try {
       const n = await fetch(NP_URL).then(r => r.ok ? r.json() : Promise.reject(r.status));
       if (!n.track) return;
+      // Album art: from the relay if it sends one, else Spotify's public oEmbed thumbnail.
+      if (!n.image && n.url) n.image = artCache[n.url] ??= await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(n.url)).then(r => r.json()).then(o => o.thumbnail_url || '').catch(() => '');
       if (!n.playing) try { localStorage.setItem('np', JSON.stringify(n)); } catch (e) {}
       now.music = n; renderNow();
     } catch (e) {
