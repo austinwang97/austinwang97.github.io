@@ -56,6 +56,7 @@
   ol li .t{font:400 1.3rem/1.2 "Newsreader",Georgia,serif}
   ol li .y{color:var(--dim);font-variant-numeric:tabular-nums}
   ul.plain li{padding:.3em 0}
+  ul.plain a{font:italic 500 1.12em "Newsreader",Georgia,serif}
   .more a,.area p a{font:italic 500 1.12em "Newsreader",Georgia,serif}
   .bar{height:2px;background:#eee;margin:.6em 0 .3em;max-width:22em}
   .bar i{display:block;height:100%;background:var(--ink)}
@@ -156,10 +157,14 @@
     <li><span class="t">The Gunslinger</span><span class="y">King</span></li>
   </ol>
   <h3>Reading now</h3>
-  <ul class="plain">
-    <li>All Consuming <span class="dim">Ruby Tandoh</span></li>
-    <li>Valentino <span class="dim">Natalia Ginzburg</span></li>
-    <li>Emergent Tokyo <span class="dim">Jorge Almazán</span></li>
+  <ul class="plain" id="reading">
+    <li><a href="https://www.goodreads.com/book/show/1869.Nickel_and_Dimed">Nickel and Dimed</a> <span class="dim">Barbara Ehrenreich</span></li>
+    <li><a href="https://www.goodreads.com/book/show/271074.Tree_of_Smoke">Tree of Smoke</a> <span class="dim">Denis Johnson</span></li>
+    <li><a href="https://www.goodreads.com/book/show/230118816-all-consuming">All Consuming</a> <span class="dim">Ruby Tandoh</span></li>
+    <li><a href="https://www.goodreads.com/book/show/61097667-emergent-tokyo">Emergent Tokyo</a> <span class="dim">Jorge Almazán</span></li>
+    <li><a href="https://www.goodreads.com/book/show/118289.Dreaming_by_the_Book">Dreaming by the Book</a> <span class="dim">Elaine Scarry</span></li>
+    <li><a href="https://www.goodreads.com/book/show/79328284-the-mountains-are-high">The Mountains Are High</a> <span class="dim">Alec Ash</span></li>
+    <li><a href="https://www.goodreads.com/book/show/25622735-the-big-red-book-of-modern-chinese-literature">The Big Red Book of Modern Chinese Literature</a> <span class="dim">Yunte Huang</span></li>
   </ul>
 </section>
 
@@ -215,6 +220,10 @@
       ul.innerHTML = items.slice(0, 8).map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a><span class="stars" aria-label="${i.rating ?? 'no'} stars">${stars(i.rating)}</span><span class="meta">${ul.dataset.kind === 'film' ? esc(i.year) : esc(i.author)}${(i.watched || i.read) ? ' · ' + fmt(i.watched || i.read) : ''}</span></li>`).join('');
     } catch (e) { const box = ul.closest('[data-hide-empty]') || ul.previousElementSibling; if (box) box.hidden = true; ul.hidden = true; }
   });
+  // Reading now: Goodreads currently-reading shelf, refreshed weekly into data/reading.json.
+  fetch('data/reading.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => {
+    if (items?.length) document.getElementById('reading').innerHTML = items.map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a> <span class="dim">${esc(i.author)}</span></li>`).join('');
+  }).catch(() => {});
   // Live from ListenBrainz (Spotify plays are logged there). Public API, no key needed.
   const LB_USER = 'austinwang97';
   const LB = `https://api.listenbrainz.org/1/user/${LB_USER}`;
