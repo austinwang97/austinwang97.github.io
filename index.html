@@ -20,19 +20,23 @@
   .serif{font-family:"Newsreader",Georgia,serif}
   .dim{color:var(--dim)}
 
-  /* ---------- home: one sentence, and its words are the menu ---------- */
+  /* ---------- home: an index of what I spend time on; each name opens its area ---------- */
   .home{min-height:100vh;padding:18px 20px;display:flex;flex-direction:column;
         transition:transform .55s var(--ease),opacity .4s var(--ease)}
   .top{display:flex;justify-content:space-between}
-  .sentence{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:0}
-  .sentence p{margin:0;max-width:17em;font:300 clamp(2rem,4.6vw,4.1rem)/1.12 "Newsreader",Georgia,serif;letter-spacing:-.018em}
-  .sentence a{font-style:italic;font-weight:400}
-  .sentence p.np{margin:1.6em 0 0;font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;color:var(--dim);max-width:none}
-  .sentence p.np:not([hidden]) + p.np{margin-top:.35em}
-  .np a{font:italic 500 1.12em "Newsreader",Georgia,serif}
-  .np .dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--link);margin-right:.55em;vertical-align:.08em;animation:pulse 1.6s ease-in-out infinite}
+  .index{flex:1;display:flex;align-items:center;padding:2.5em 0}
+  .index ul{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:1.1em;row-gap:.08em;align-items:baseline;max-width:62rem}
+  .index li{display:contents}
+  .index .k{font:italic 400 clamp(2.1rem,5vw,4.3rem)/1.14 "Newsreader",Georgia,serif;letter-spacing:-.018em;text-decoration-thickness:2px}
+  .index .v{color:var(--dim);min-width:0}
+  .index .v a{font:italic 500 1.12em "Newsreader",Georgia,serif}
+  .index .dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--link);margin-right:.55em;vertical-align:.08em;animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.25}}
-  @media (prefers-reduced-motion:reduce){.np .dot{animation:none}}
+  @media (prefers-reduced-motion:reduce){.index .dot{animation:none}}
+  @media (max-width:640px){
+    .index ul{grid-template-columns:1fr;row-gap:0}
+    .index .v{margin:-.1em 0 .9em}
+  }
   .bottom{display:flex;flex-wrap:wrap;gap:.4em 1.6em}
   .bottom a{font:italic 500 1.15rem "Newsreader",Georgia,serif}
   body.open .home{transform:translateX(-14vw);opacity:.12;pointer-events:none}
@@ -86,11 +90,16 @@
 <main class="home" id="home">
   <div class="top"><span>Austin Wang</span><span class="dim">New York</span></div>
 
-  <div class="sentence">
-    <p>I do <a href="#work">RevOps at ElevenLabs</a>, play weddings with <a href="#strings">Apollo Strings</a>, and spend the rest of my time on <a href="#films">films</a>, <a href="#books">books</a>, <a href="#music">music</a> and <a href="#writing">writing</a>.</p>
-    <p class="np" id="np" hidden></p>
-    <p class="np" id="nr" hidden></p>
-  </div>
+  <nav class="index" aria-label="Sections">
+    <ul>
+      <li><a class="k" href="#films">Films</a><span class="v" id="nf">Logged on Letterboxd</span></li>
+      <li><a class="k" href="#books">Books</a><span class="v" id="nr">Logged on Goodreads</span></li>
+      <li><a class="k" href="#music">Music</a><span class="v" id="np">DJing a little as Quiggle</span></li>
+      <li><a class="k" href="#writing">Writing</a><span class="v">Starting out on Substack</span></li>
+      <li><a class="k" href="#strings">Strings</a><span class="v">Apollo Strings, weddings around New York</span></li>
+      <li><a class="k" href="#work">Work</a><span class="v">RevOps at ElevenLabs</span></li>
+    </ul>
+  </nav>
 
   <nav class="bottom" aria-label="Elsewhere">
     <a href="https://austito.substack.com">Substack</a>
@@ -212,15 +221,19 @@
       ul.innerHTML = items.slice(0, 8).map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a><span class="stars" aria-label="${i.rating ?? 'no'} stars">${stars(i.rating)}</span><span class="meta">${ul.dataset.kind === 'film' ? esc(i.year) : esc(i.author)}${(i.watched || i.read) ? ' · ' + fmt(i.watched || i.read) : ''}</span></li>`).join('');
     } catch (e) { const box = ul.closest('[data-hide-empty]') || ul.previousElementSibling; if (box) box.hidden = true; ul.hidden = true; }
   });
+  // Films row: the last film I logged.
+  fetch('data/films.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => {
+    const f = items?.[0]; if (!f) return;
+    document.getElementById('nf').innerHTML = `Last watched <a href="${esc(f.url)}">${esc(f.title)}</a>${f.rating ? ' ' + stars(f.rating) : ''}`;
+  }).catch(() => {});
   // Reading now: Goodreads currently-reading shelf, refreshed weekly into data/reading.json.
   fetch('data/reading.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => {
     if (!items?.length) return;
     document.getElementById('reading').innerHTML = items.map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a> <span class="dim">${esc(i.author)}</span></li>`).join('');
     const nr = document.getElementById('nr'), book = i => `<a href="${esc(i.url)}">${esc(i.title)}</a> by ${esc(i.author)}`;
     nr.innerHTML = 'Reading ' + items.slice(0, 2).map(book).join(' and ');
-    nr.hidden = false;
   }).catch(() => {});
-  // Under the sentence: what I'm playing on Spotify right now, or the last thing I played.
+  // Music row: what I'm playing on Spotify right now, or the last thing I played.
   // Served by a small Cloudflare Worker (source in worker/now-playing.js) that holds the Spotify token.
   const NP_URL = 'https://now-playing.austinwang00.workers.dev/';
   const ago = sec => { const m = Math.max(1, Math.round((Date.now() / 1000 - sec) / 60)); if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? 's' : ''} ago`; const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`; };
@@ -228,7 +241,6 @@
   function renderNp(n) {
     const song = `<a href="${esc(n.url)}">${esc(n.track)}</a> by ${esc(n.artist)}`;
     npEl.innerHTML = n.playing ? `<span class="dot" aria-hidden="true"></span>Listening to ${song}` : `Last played ${song}${n.played_at ? ', ' + ago(Date.parse(n.played_at) / 1000) : ''}`;
-    npEl.hidden = false;
   }
   async function nowPlaying() {
     try {
