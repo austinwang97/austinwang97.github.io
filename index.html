@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Austin Wang</title>
-<meta name="description" content="Austin Wang, New York. Films, books, music and writing.">
+<meta name="description" content="Austin Wang, New York. What I am watching, reading and listening to.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
@@ -20,23 +20,24 @@
   .serif{font-family:"Newsreader",Georgia,serif}
   .dim{color:var(--dim)}
 
-  /* ---------- home: an index of what I spend time on; each name opens its area ---------- */
+  /* ---------- home: one live sentence about right now, with the actual covers in it ---------- */
   .home{min-height:100vh;padding:18px 20px;display:flex;flex-direction:column;
         transition:transform .55s var(--ease),opacity .4s var(--ease)}
   .top{display:flex;justify-content:space-between}
-  .index{flex:1;display:flex;align-items:center;padding:2.5em 0}
-  .index ul{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:1.1em;row-gap:.08em;align-items:baseline;max-width:62rem}
-  .index li{display:contents}
-  .index .k{font:italic 400 clamp(2.1rem,5vw,4.3rem)/1.14 "Newsreader",Georgia,serif;letter-spacing:-.018em;text-decoration-thickness:2px}
-  .index .v{color:var(--dim);min-width:0}
-  .index .v a{font:italic 500 1.12em "Newsreader",Georgia,serif}
-  .index .dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--link);margin-right:.55em;vertical-align:.08em;animation:pulse 1.6s ease-in-out infinite}
-  @keyframes pulse{50%{opacity:.25}}
-  @media (prefers-reduced-motion:reduce){.index .dot{animation:none}}
-  @media (max-width:640px){
-    .index ul{grid-template-columns:1fr;row-gap:0}
-    .index .v{margin:-.1em 0 .9em}
-  }
+  .now{flex:1;display:flex;flex-direction:column;justify-content:center;padding:3em 0}
+  .now .s{margin:0;max-width:18.5em;font:300 clamp(2rem,4.4vw,3.9rem)/1.22 "Newsreader",Georgia,serif;letter-spacing:-.018em}
+  .now .s a{font-style:italic;font-weight:400}
+  .art{display:inline-block;position:relative;height:.86em;margin:0 .16em 0 .04em;vertical-align:-.1em;line-height:0;
+       transition:transform .4s var(--ease);transform-origin:50% 90%;z-index:1}
+  .art img{height:100%;width:auto;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.22);display:block}
+  .art:hover{transform:scale(3.4) translateY(-.12em);z-index:5}
+  .art.sq img{aspect-ratio:1;object-fit:cover}
+  .art.disc img{aspect-ratio:1;object-fit:cover;border-radius:50%;animation:spin 7s linear infinite}
+  .art.disc::after{content:"";position:absolute;inset:0;margin:auto;width:18%;height:18%;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.art.disc img{animation:none}.art{transition:none}}
+  .sections{margin:2.4em 0 0;display:flex;flex-wrap:wrap;gap:.3em 1.4em;color:var(--dim)}
+  .sections a{font:italic 500 1.15rem "Newsreader",Georgia,serif}
   .bottom{display:flex;flex-wrap:wrap;gap:.4em 1.6em}
   .bottom a{font:italic 500 1.15rem "Newsreader",Georgia,serif}
   body.open .home{transform:translateX(-14vw);opacity:.12;pointer-events:none}
@@ -90,16 +91,12 @@
 <main class="home" id="home">
   <div class="top"><span>Austin Wang</span><span class="dim">New York</span></div>
 
-  <nav class="index" aria-label="Sections">
-    <ul>
-      <li><a class="k" href="#films">Films</a><span class="v" id="nf">Logged on Letterboxd</span></li>
-      <li><a class="k" href="#books">Books</a><span class="v" id="nr">Logged on Goodreads</span></li>
-      <li><a class="k" href="#music">Music</a><span class="v" id="np">DJing a little as Quiggle</span></li>
-      <li><a class="k" href="#writing">Writing</a><span class="v">Starting out on Substack</span></li>
-      <li><a class="k" href="#strings">Strings</a><span class="v">Apollo Strings, weddings around New York</span></li>
-      <li><a class="k" href="#work">Work</a><span class="v">RevOps at ElevenLabs</span></li>
-    </ul>
-  </nav>
+  <div class="now">
+    <p class="s" id="now" aria-live="polite">Mostly I spend my time on <a href="#films">films</a>, <a href="#books">books</a> and <a href="#music">music</a>.</p>
+    <nav class="sections" aria-label="Sections">
+      <a href="#films">Films</a><a href="#books">Books</a><a href="#music">Music</a><a href="#career">Career &amp; projects</a>
+    </nav>
+  </div>
 
   <nav class="bottom" aria-label="Elsewhere">
     <a href="https://austito.substack.com">Substack</a>
@@ -111,20 +108,18 @@
   </nav>
 </main>
 
-<!-- WORK -->
-<section class="area" id="work" aria-label="Work">
-  <header><span class="dim">Work</span><button class="close" data-close>Close</button></header>
-  <h2>Work</h2>
+<!-- CAREER & PROJECTS -->
+<section class="area" id="career" aria-label="Career and projects">
+  <header><span class="dim">Career &amp; projects</span><button class="close" data-close>Close</button></header>
+  <h2>Career &amp; projects</h2>
   <p class="lede">I work in revenue operations at <a href="https://elevenlabs.io">ElevenLabs</a>. Before that I was at <a href="https://www.linkedin.com">LinkedIn</a> and <a href="https://calendly.com">Calendly</a>, at a few startups, and in crypto. I went to <a href="https://www.columbia.edu">Columbia</a>.</p>
-  <p class="more"><a href="https://www.linkedin.com/in/austinwang97">LinkedIn</a> &nbsp; <a href="https://github.com/austinwang97">GitHub</a></p>
-</section>
-
-<!-- APOLLO STRINGS -->
-<section class="area" id="strings" aria-label="Apollo Strings">
-  <header><span class="dim">Apollo Strings</span><button class="close" data-close>Close</button></header>
-  <h2>Apollo Strings</h2>
-  <p class="lede">A string ensemble I run with friends. We play ceremonies and cocktail hours around New York.</p>
-  <p class="more"><a href="https://apollostringsnyc.com">apollostringsnyc.com</a></p>
+  <h3>Projects</h3>
+  <ul class="log">
+    <li><a href="https://apollostringsnyc.com">Apollo Strings</a><span class="stars"></span><span class="meta">A string ensemble I run with friends. We play ceremonies and cocktail hours around New York.</span></li>
+    <li><a href="https://soundcloud.com/quiggle">Quiggle</a><span class="stars"></span><span class="meta">I DJ a little. Mixes and edits on SoundCloud.</span></li>
+    <li><a href="https://github.com/austinwang97/austinwang97.github.io">austinwang.net</a><span class="stars"></span><span class="meta">This site. Live from Spotify, Letterboxd and Goodreads.</span></li>
+  </ul>
+  <p class="more" style="margin-top:2em"><a href="https://www.linkedin.com/in/austinwang97">LinkedIn</a> &nbsp; <a href="https://github.com/austinwang97">GitHub</a></p>
 </section>
 
 <!-- FILMS -->
@@ -185,13 +180,6 @@
   <p class="lede">I DJ a little as Quiggle. Mixes and edits I like are on <a href="https://soundcloud.com/quiggle">SoundCloud</a>.</p>
 </section>
 
-<!-- WRITING -->
-<section class="area" id="writing" aria-label="Writing">
-  <header><span class="dim">Writing</span><button class="close" data-close>Close</button></header>
-  <h2>Writing</h2>
-  <p class="lede">I'm starting to write on <a href="https://austito.substack.com">Substack</a>. New posts come by email.</p>
-  <div class="sub"><iframe src="https://austito.substack.com/embed" title="Subscribe to Austin's Substack" frameborder="0" scrolling="no"></iframe></div>
-</section>
 
 <script>
 (() => {
@@ -221,35 +209,40 @@
       ul.innerHTML = items.slice(0, 8).map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a><span class="stars" aria-label="${i.rating ?? 'no'} stars">${stars(i.rating)}</span><span class="meta">${ul.dataset.kind === 'film' ? esc(i.year) : esc(i.author)}${(i.watched || i.read) ? ' · ' + fmt(i.watched || i.read) : ''}</span></li>`).join('');
     } catch (e) { const box = ul.closest('[data-hide-empty]') || ul.previousElementSibling; if (box) box.hidden = true; ul.hidden = true; }
   });
-  // Films row: the last film I logged.
-  fetch('data/films.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => {
-    const f = items?.[0]; if (!f) return;
-    document.getElementById('nf').innerHTML = `Last watched <a href="${esc(f.url)}">${esc(f.title)}</a>${f.rating ? ' ' + stars(f.rating) : ''}`;
-  }).catch(() => {});
-  // Reading now: Goodreads currently-reading shelf, refreshed weekly into data/reading.json.
+  // The sentence on the home page: what I'm listening to, reading and watching, with covers.
+  const now = { music: null, books: null, film: null };
+  const art = (src, cls) => src ? `<span class="art ${cls}" aria-hidden="true"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>` : '';
+  function renderNow() {
+    const { music: m, books: b, film: f } = now, parts = [];
+    const song = m && `${art(m.image, m.playing ? 'disc' : 'sq')}<a href="${esc(m.url)}">${esc(m.track)}</a> by ${esc(m.artist)}`;
+    const read = b?.length && b.slice(0, 2).map(x => `${art(x.cover, 'book')}<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(' and ');
+    const days = f?.watched ? (Date.now() - Date.parse(f.watched + 'T12:00')) / 864e5 : 99;
+    const film = f && `${days < 8 ? 'just' : 'last'} watched ${art(f.poster, 'poster')}<a href="${esc(f.url)}">${esc(f.title)}</a>`;
+    if (m?.playing) parts.push(`listening to ${song}`);
+    if (read) parts.push(`reading ${read}`);
+    if (film) parts.push(film);
+    if (m && !m.playing) parts.push(`last played ${song}`);
+    if (!parts.length) return;
+    const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + (parts.length > 2 ? ',' : '') + ' and ' + parts.at(-1) : parts[0];
+    document.getElementById('now').innerHTML = (m?.playing || read ? 'Right now I’m ' : 'I ') + list + '.';
+  }
+  fetch('data/films.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => { now.film = items?.[0] || null; renderNow(); }).catch(() => {});
+  // Goodreads currently-reading shelf, refreshed weekly into data/reading.json.
   fetch('data/reading.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => {
     if (!items?.length) return;
     document.getElementById('reading').innerHTML = items.map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a> <span class="dim">${esc(i.author)}</span></li>`).join('');
-    const nr = document.getElementById('nr'), book = i => `<a href="${esc(i.url)}">${esc(i.title)}</a> by ${esc(i.author)}`;
-    nr.innerHTML = 'Reading ' + items.slice(0, 2).map(book).join(' and ');
+    now.books = items; renderNow();
   }).catch(() => {});
-  // Music row: what I'm playing on Spotify right now, or the last thing I played.
-  // Served by a small Cloudflare Worker (source in worker/now-playing.js) that holds the Spotify token.
+  // Spotify, via a small Cloudflare Worker (source in worker/now-playing.js) that holds the token.
   const NP_URL = 'https://now-playing.austinwang00.workers.dev/';
-  const ago = sec => { const m = Math.max(1, Math.round((Date.now() / 1000 - sec) / 60)); if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? 's' : ''} ago`; const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`; };
-  const npEl = document.getElementById('np');
-  function renderNp(n) {
-    const song = `<a href="${esc(n.url)}">${esc(n.track)}</a> by ${esc(n.artist)}`;
-    npEl.innerHTML = n.playing ? `<span class="dot" aria-hidden="true"></span>Listening to ${song}` : `Last played ${song}${n.played_at ? ', ' + ago(Date.parse(n.played_at) / 1000) : ''}`;
-  }
   async function nowPlaying() {
     try {
       const n = await fetch(NP_URL).then(r => r.ok ? r.json() : Promise.reject(r.status));
       if (!n.track) return;
       if (!n.playing) try { localStorage.setItem('np', JSON.stringify(n)); } catch (e) {}
-      renderNp(n);
+      now.music = n; renderNow();
     } catch (e) {
-      try { const c = JSON.parse(localStorage.getItem('np')); if (c?.track) renderNp(c); } catch (e) {}
+      try { const c = JSON.parse(localStorage.getItem('np')); if (c?.track) { now.music = c; renderNow(); } } catch (e) {}
     }
   }
   nowPlaying();

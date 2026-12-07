@@ -24,6 +24,7 @@ async function films() {
       rating: tag(i, 'letterboxd:memberRating') ? Number(tag(i, 'letterboxd:memberRating')) : null,
       watched: tag(i, 'letterboxd:watchedDate'),
       url: tag(i, 'link'),
+      poster: (i.match(/https:\/\/a\.ltrbxd\.com\/resized\/film-poster\/[^"'<\s]+/) || [''])[0].replace(/&amp;/g, '&'),
     }));
 }
 

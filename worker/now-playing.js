@@ -1,5 +1,5 @@
 // Cloudflare Worker: tells austinwang.net what Austin is playing on Spotify.
-//   GET /          -> {"playing":true|false,"track","artist","url","played_at"} (or {} if nothing)
+//   GET /          -> {"playing":true|false,"track","artist","url","image","played_at"} (or {} if nothing)
 //   GET /login     -> one-time Spotify sign-in
 //   GET /callback  -> shows the refresh token to save as the SPOTIFY_REFRESH_TOKEN secret
 // Secrets (Worker > Settings > Variables and Secrets):
@@ -51,6 +51,7 @@ const shape = (item, playing, played_at) => item && {
   track: item.name,
   artist: (item.artists || []).map(a => a.name).join(', ') || item.show?.name || '',
   url: item.external_urls?.spotify || '',
+  image: (item.album?.images || item.images || []).slice(-2)[0]?.url || '',
   played_at,
 };
 
