@@ -24,7 +24,7 @@
   .home{min-height:100vh;padding:18px 20px;display:flex;flex-direction:column;
         transition:transform .55s var(--ease),opacity .4s var(--ease)}
   .top{display:flex;justify-content:space-between}
-  .now{--h:min(46vh,25vw);flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);column-gap:3.2vw;align-content:center;padding:6vh 0 4.5vh}
+  .now{--h:min(44vh,19vw);flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);column-gap:2.6vw;align-content:center;padding:6vh 0 4.5vh}
   .col{min-width:0;display:grid;grid-row:span 3;grid-template-rows:subgrid}
   .col > *{align-self:end}
   .col .txt{align-self:start}
@@ -117,6 +117,7 @@
   <div class="now" id="now" aria-live="polite">
     <article class="col" id="c-music"><p class="lead">Right now I’m listening to</p><div class="arts"><span class="cover blank"></span></div></article>
     <article class="col" id="c-books"><p class="lead">reading</p><div class="arts"><span class="cover blank"></span></div></article>
+    <article class="col" id="c-done"><p class="lead">recently finished</p><div class="arts"><span class="cover blank"></span></div></article>
     <article class="col" id="c-film"><p class="lead">and just watched</p><div class="arts"><span class="cover blank"></span></div></article>
   </div>
   <nav class="sections" aria-label="Sections">
@@ -235,12 +236,12 @@
     } catch (e) { const box = ul.closest('[data-hide-empty]') || ul.previousElementSibling; if (box) box.hidden = true; ul.hidden = true; }
   });
   // Home: three columns whose leads read across as one sentence, each with its artwork.
-  const now = { music: null, books: null, film: null };
+  const now = { music: null, books: null, done: null, film: null };
   const img = src => `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
   const ago = sec => { const m = Math.max(1, Math.round((Date.now() / 1000 - sec) / 60)); if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? 's' : ''} ago`; const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`; };
   const fill = (id, lead, arts, title, sub) => { document.getElementById(id).innerHTML = `<p class="lead">${lead}</p><div class="arts">${arts || '<span class="cover blank"></span>'}</div><div class="txt"><p class="title">${title}</p><p class="sub">${sub}</p></div>`; };
   function renderNow() {
-    const { music: m, books: b, film: f } = now;
+    const { music: m, books: b, done: d, film: f } = now;
     if (m) fill('c-music', m.playing ? 'Right now I’m listening to' : 'Lately I’ve been playing',
       m.image ? `<a class="cover sq${m.playing ? ' playing' : ''}" href="${esc(m.url)}" aria-hidden="true" tabindex="-1"><span class="vinyl" style="--art:url('${esc(m.image)}')"></span>${img(m.image)}</a>` : '',
       `<a href="${esc(m.url)}">${esc(m.track)}</a>`,
@@ -249,12 +250,17 @@
       two.map(x => x.cover ? `<a class="cover book" href="${esc(x.url)}" aria-hidden="true" tabindex="-1">${img(x.cover)}</a>` : '').join(''),
       two.map(x => `<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(' <span class="amp">&amp;</span> '),
       two.map(x => esc(x.author)).join(' · ')); }
+    if (d) fill('c-done', 'recently finished',
+      d.cover ? `<a class="cover" href="${esc(d.url)}" aria-hidden="true" tabindex="-1">${img(d.cover)}</a>` : '',
+      `<a href="${esc(d.url)}">${esc(d.title)}</a>`,
+      [esc(d.author), stars(d.rating), fmt(d.read)].filter(Boolean).join(' · '));
     if (f) { const days = f.watched ? (Date.now() - Date.parse(f.watched + 'T12:00')) / 864e5 : 99; fill('c-film', days < 8 ? 'and just watched' : 'and last watched',
       f.poster ? `<a class="cover" href="${esc(f.url)}" aria-hidden="true" tabindex="-1">${img(f.poster)}</a>` : '',
       `<a href="${esc(f.url)}">${esc(f.title)}</a>`,
       [stars(f.rating), f.year, fmt(f.watched)].filter(Boolean).join(' · ')); }
   }
   fetch('data/films.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => { now.film = items?.[0] || null; renderNow(); }).catch(() => {});
+  fetch('data/books.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => { now.done = items?.[0] || null; renderNow(); }).catch(() => {});
   // Goodreads currently-reading shelf, refreshed weekly into data/reading.json.
   fetch('data/reading.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => {
     if (!items?.length) return;

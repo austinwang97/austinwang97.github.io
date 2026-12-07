@@ -30,7 +30,7 @@ async function films() {
 
 // Goodreads killed its feeds and hides shelf pages from signed-out visitors, but the
 // "custom widget" meant for embedding a shelf on personal sites is still public.
-const GR_WIDGET = 'https://www.goodreads.com/review/custom_widget/26112762.Recently%20read?cover_position=none&cover_size=small&num_books=10&order=d&shelf=read&show_author=1&show_cover=0&show_rating=1&show_review=0&show_tags=0&show_title=1&sort=date_read&widget_bg_color=FFFFFF&widget_bg_transparent=true&widget_border_width=none&widget_id=austinwangnet&widget_text_color=000000&widget_title_size=medium&widget_width=medium';
+const GR_WIDGET = 'https://www.goodreads.com/review/custom_widget/26112762.Recently%20read?cover_position=left&cover_size=medium&num_books=10&order=d&shelf=read&show_author=1&show_cover=1&show_rating=1&show_review=0&show_tags=0&show_title=1&sort=date_read&widget_bg_color=FFFFFF&widget_bg_transparent=true&widget_border_width=none&widget_id=austinwangnet&widget_text_color=000000&widget_title_size=medium&widget_width=medium';
 const RATING_WORDS = { 'did not like it': 1, 'it was ok': 2, 'liked it': 3, 'really liked it': 4, 'it was amazing': 5 };
 const strip = h => decode(h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 
@@ -53,10 +53,11 @@ async function books() {
       else { const word = Object.keys(RATING_WORDS).find(w => r[1].includes(`title="${w}"`)); rating = word ? RATING_WORDS[word] : null; }
     }
     const d = b.match(/(?:read|date read)[^<]*?((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2},? \d{4})/i);
+    const img = b.match(/<img[^>]*src="([^"]+)"/);
     const title = t ? strip(t[2]).replace(/:.*$/, '').replace(/\s*\(.*\)$/, '') : '';
     let url = t ? t[1] : '';
     if (url.startsWith('/')) url = 'https://www.goodreads.com' + url;
-    return { title, author: a ? strip(a[1]) : '', rating, read: d ? new Date(d[1]).toISOString().slice(0, 10) : null, url: url.split('?')[0], source: 'widget' };
+    return { title, author: a ? strip(a[1]) : '', rating, read: d ? new Date(d[1]).toISOString().slice(0, 10) : null, url: url.split('?')[0], cover: img ? img[1].replace(/\._S[XY]\d+_/, '._SY300_') : '', source: 'widget' };
   }).filter(x => x.title);
   const prev = JSON.parse(await readFile('data/books.json', 'utf8').catch(() => '{"items":[]}')).items;
   // The widget has no dates; keep known ones, and date a newly seen book by the day it showed up
