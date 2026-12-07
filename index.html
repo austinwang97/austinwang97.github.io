@@ -220,38 +220,28 @@
     nr.innerHTML = 'Reading ' + items.slice(0, 2).map(book).join(' and ');
     nr.hidden = false;
   }).catch(() => {});
-  // Live from ListenBrainz (Spotify plays are logged there). Public API, no key needed.
-  const LB_USER = 'austinwang97';
-  const LB = `https://api.listenbrainz.org/1/user/${LB_USER}`;
-  const lbGet = url => fetch(url).then(x => x.status === 204 ? {} : x.ok ? x.json() : Promise.reject(x.status));
-  const lbLink = m => { const i = m.additional_info || {}; return i.origin_url || (i.spotify_id ? `https://open.spotify.com/track/${i.spotify_id.split('/').pop()}` : '') || (m.mbid_mapping?.recording_mbid ? `https://musicbrainz.org/recording/${m.mbid_mapping.recording_mbid}` : `https://listenbrainz.org/user/${LB_USER}/`); };
-
-  // Under the sentence: what I'm playing right now, or the last thing I played.
-  const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? 's' : ''} ago`; const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`; };
-  // Polls gently (ListenBrainz challenges networks that hit it too often) and falls back to the last song seen.
+  // Under the sentence: what I'm playing on Spotify right now, or the last thing I played.
+  // Served by a small Cloudflare Worker (source in worker/now-playing.js) that holds the Spotify token.
+  const NP_URL = 'https://now-playing.austinwang00.workers.dev/';
+  const ago = sec => { const m = Math.max(1, Math.round((Date.now() / 1000 - sec) / 60)); if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? 's' : ''} ago`; const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`; };
   const npEl = document.getElementById('np');
-  function renderNp(l, live) {
-    const m = l.track_metadata, song = `<a href="${esc(lbLink(m))}">${esc(m.track_name)}</a> by ${esc(m.artist_name)}`;
-    npEl.innerHTML = live ? `<span class="dot" aria-hidden="true"></span>Listening to ${song}` : `Last played ${song}, ${ago(+l.listened_at)}`;
+  function renderNp(n) {
+    const song = `<a href="${esc(n.url)}">${esc(n.track)}</a> by ${esc(n.artist)}`;
+    npEl.innerHTML = n.playing ? `<span class="dot" aria-hidden="true"></span>Listening to ${song}` : `Last played ${song}${n.played_at ? ', ' + ago(Date.parse(n.played_at) / 1000) : ''}`;
     npEl.hidden = false;
   }
-  let npLast = 0;
   async function nowPlaying() {
-    if (Date.now() - npLast < 300000) return;
-    npLast = Date.now();
     try {
-      const now = await lbGet(`${LB}/playing-now`).catch(() => ({}));
-      let l = now.payload?.listens?.[0], live = !!l;
-      if (!l) l = (await lbGet(`${LB}/listens?count=1`)).payload?.listens?.[0];
-      if (!l) return;
-      if (!live) try { localStorage.setItem('np', JSON.stringify(l)); } catch (e) {}
-      renderNp(l, live);
+      const n = await fetch(NP_URL).then(r => r.ok ? r.json() : Promise.reject(r.status));
+      if (!n.track) return;
+      if (!n.playing) try { localStorage.setItem('np', JSON.stringify(n)); } catch (e) {}
+      renderNp(n);
     } catch (e) {
-      try { const c = JSON.parse(localStorage.getItem('np')); if (c?.listened_at) renderNp(c, false); } catch (e) {}
+      try { const c = JSON.parse(localStorage.getItem('np')); if (c?.track) renderNp(c); } catch (e) {}
     }
   }
   nowPlaying();
-  setInterval(() => { if (!document.hidden) nowPlaying(); }, 300000);
+  setInterval(() => { if (!document.hidden) nowPlaying(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) nowPlaying(); });
   // Ten I loved: a weighted shuffle of every 4.5–5 star film.
   // Favourites weigh most, then films rated recently, then everything else.
