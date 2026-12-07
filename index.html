@@ -228,20 +228,30 @@
 
   // Under the sentence: what I'm playing right now, or the last thing I played.
   const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? 's' : ''} ago`; const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`; };
+  // Polls gently (ListenBrainz challenges networks that hit it too often) and falls back to the last song seen.
+  const npEl = document.getElementById('np');
+  function renderNp(l, live) {
+    const m = l.track_metadata, song = `<a href="${esc(lbLink(m))}">${esc(m.track_name)}</a> by ${esc(m.artist_name)}`;
+    npEl.innerHTML = live ? `<span class="dot" aria-hidden="true"></span>Listening to ${song}` : `Last played ${song}, ${ago(+l.listened_at)}`;
+    npEl.hidden = false;
+  }
+  let npLast = 0;
   async function nowPlaying() {
+    if (Date.now() - npLast < 180000) return;
+    npLast = Date.now();
     try {
       const now = await lbGet(`${LB}/playing-now`).catch(() => ({}));
       let l = now.payload?.listens?.[0], live = !!l;
       if (!l) l = (await lbGet(`${LB}/listens?count=1`)).payload?.listens?.[0];
       if (!l) return;
-      const m = l.track_metadata, el = document.getElementById('np');
-      const song = `<a href="${esc(lbLink(m))}">${esc(m.track_name)}</a> by ${esc(m.artist_name)}`;
-      el.innerHTML = live ? `<span class="dot" aria-hidden="true"></span>Listening to ${song}` : `Last played ${song}, ${ago(+l.listened_at)}`;
-      el.hidden = false;
-    } catch (e) {}
+      if (!live) try { localStorage.setItem('np', JSON.stringify(l)); } catch (e) {}
+      renderNp(l, live);
+    } catch (e) {
+      try { const c = JSON.parse(localStorage.getItem('np')); if (c?.listened_at) renderNp(c, false); } catch (e) {}
+    }
   }
   nowPlaying();
-  setInterval(() => { if (!document.hidden) nowPlaying(); }, 60000);
+  setInterval(() => { if (!document.hidden) nowPlaying(); }, 180000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) nowPlaying(); });
   // Ten I loved: a weighted shuffle of every 4.5–5 star film.
   // Favourites weigh most, then films rated recently, then everything else.
