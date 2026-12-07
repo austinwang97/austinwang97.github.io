@@ -237,7 +237,7 @@
   }
   let npLast = 0;
   async function nowPlaying() {
-    if (Date.now() - npLast < 180000) return;
+    if (Date.now() - npLast < 3600000) return;
     npLast = Date.now();
     try {
       const now = await lbGet(`${LB}/playing-now`).catch(() => ({}));
@@ -251,7 +251,7 @@
     }
   }
   nowPlaying();
-  setInterval(() => { if (!document.hidden) nowPlaying(); }, 180000);
+  setInterval(() => { if (!document.hidden) nowPlaying(); }, 3600000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) nowPlaying(); });
   // Ten I loved: a weighted shuffle of every 4.5–5 star film.
   // Favourites weigh most, then films rated recently, then everything else.
