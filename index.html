@@ -28,6 +28,7 @@
   .sentence p{margin:0;max-width:17em;font:300 clamp(2rem,4.6vw,4.1rem)/1.12 "Newsreader",Georgia,serif;letter-spacing:-.018em}
   .sentence a{font-style:italic;font-weight:400}
   .sentence p.np{margin:1.6em 0 0;font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;color:var(--dim);max-width:none}
+  .sentence p.np:not([hidden]) + p.np{margin-top:.35em}
   .np a{font:italic 500 1.12em "Newsreader",Georgia,serif}
   .np .dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--link);margin-right:.55em;vertical-align:.08em;animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.25}}
@@ -72,7 +73,6 @@
   ol.loved li{grid-template-columns:2.2em 1fr auto auto}
   ol.loved a{font:400 1.3rem/1.2 "Newsreader",Georgia,serif;font-style:normal;color:var(--ink);text-decoration-color:#ccc}
   ol.loved a:hover{color:var(--link);background:none}
-  .sc iframe{width:100%;height:420px;border:0}
 
   @media (prefers-reduced-motion:reduce){ .home,.area{transition:none} }
   @media (max-width:640px){
@@ -89,6 +89,7 @@
   <div class="sentence">
     <p>I do <a href="#work">RevOps at ElevenLabs</a>, play weddings with <a href="#strings">Apollo Strings</a>, and spend the rest of my time on <a href="#films">films</a>, <a href="#books">books</a>, <a href="#music">music</a> and <a href="#writing">writing</a>.</p>
     <p class="np" id="np" hidden></p>
+    <p class="np" id="nr" hidden></p>
   </div>
 
   <nav class="bottom" aria-label="Elsewhere">
@@ -173,15 +174,6 @@
   <header><span class="dim">Music</span><button class="close" data-close>Close</button></header>
   <h2>Music</h2>
   <p class="lede">I DJ a little as Quiggle. Mixes and edits I like are on <a href="https://soundcloud.com/quiggle">SoundCloud</a>.</p>
-  <div class="lfm" hidden>
-    <h3>Listening lately</h3>
-    <ul class="log" id="lfm-recent"></ul>
-    <h3>Most played this month</h3>
-    <ol id="lfm-top"></ol>
-    <p class="dim" style="margin-top:1.2em">From <a href="https://listenbrainz.org/user/austinwang97/">ListenBrainz</a>, live.</p>
-  </div>
-  <h3>Mixes</h3>
-  <div class="sc" data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/quiggle&amp;color=%231f3bff&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=true&amp;visual=false"></div>
 </section>
 
 <!-- WRITING -->
@@ -222,34 +214,17 @@
   });
   // Reading now: Goodreads currently-reading shelf, refreshed weekly into data/reading.json.
   fetch('data/reading.json', { cache: 'no-cache' }).then(r => r.json()).then(({ items }) => {
-    if (items?.length) document.getElementById('reading').innerHTML = items.map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a> <span class="dim">${esc(i.author)}</span></li>`).join('');
+    if (!items?.length) return;
+    document.getElementById('reading').innerHTML = items.map(i => `<li><a href="${esc(i.url)}">${esc(i.title)}</a> <span class="dim">${esc(i.author)}</span></li>`).join('');
+    const nr = document.getElementById('nr'), book = i => `<a href="${esc(i.url)}">${esc(i.title)}</a> by ${esc(i.author)}`;
+    nr.innerHTML = 'Reading ' + items.slice(0, 2).map(book).join(' and ');
+    nr.hidden = false;
   }).catch(() => {});
   // Live from ListenBrainz (Spotify plays are logged there). Public API, no key needed.
   const LB_USER = 'austinwang97';
   const LB = `https://api.listenbrainz.org/1/user/${LB_USER}`;
   const lbGet = url => fetch(url).then(x => x.status === 204 ? {} : x.ok ? x.json() : Promise.reject(x.status));
   const lbLink = m => { const i = m.additional_info || {}; return i.origin_url || (i.spotify_id ? `https://open.spotify.com/track/${i.spotify_id.split('/').pop()}` : '') || (m.mbid_mapping?.recording_mbid ? `https://musicbrainz.org/recording/${m.mbid_mapping.recording_mbid}` : `https://listenbrainz.org/user/${LB_USER}/`); };
-  let lfmLoaded = 0;
-  async function music() {
-    if (Date.now() - lfmLoaded < 60000) return;
-    try {
-      const [now, r, t] = await Promise.all([
-        lbGet(`${LB}/playing-now`).catch(() => ({})),
-        lbGet(`${LB}/listens?count=8`),
-        lbGet(`https://api.listenbrainz.org/1/stats/user/${LB_USER}/artists?range=this_month&count=8`).catch(() => ({})),
-      ]);
-      const playing = (now.payload?.listens || []).map(l => ({ ...l, playing_now: true }));
-      const recent = [...playing, ...(r.payload?.listens || [])].slice(0, 8);
-      const top = t.payload?.artists || [];
-      if (!recent.length && !top.length) return;
-      document.getElementById('lfm-recent').innerHTML = recent.map(l => { const m = l.track_metadata; return `<li><a href="${esc(lbLink(m))}">${esc(m.track_name)}</a><span class="stars">${l.playing_now ? 'playing now' : ''}</span><span class="meta">${esc(m.artist_name)}${l.listened_at ? ' · ' + new Date(l.listened_at * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span></li>`; }).join('');
-      document.getElementById('lfm-top').innerHTML = top.map(a => `<li><span class="t">${esc(a.artist_name)}</span><span class="y">${esc(a.listen_count)} plays</span></li>`).join('');
-      document.getElementById('lfm-top').previousElementSibling.hidden = document.getElementById('lfm-top').hidden = !top.length;
-      document.querySelector('.lfm').hidden = false;
-      lfmLoaded = Date.now();
-    } catch (e) {}
-  }
-  addEventListener('hashchange', () => { if (location.hash === '#music') music(); });
 
   // Under the sentence: what I'm playing right now, or the last thing I played.
   const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hour${h > 1 ? 's' : ''} ago`; const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`; };
@@ -268,7 +243,6 @@
   nowPlaying();
   setInterval(() => { if (!document.hidden) nowPlaying(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) nowPlaying(); });
-  if (location.hash === '#music') music();
   // Ten I loved: a weighted shuffle of every 4.5–5 star film.
   // Favourites weigh most, then films rated recently, then everything else.
   let loved = null;
@@ -285,10 +259,6 @@
   fetch('data/loved.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { if (d.pool?.length) { loved = d; pickTen(); } }).catch(() => {});
   document.getElementById('reroll').addEventListener('click', () => loved && pickTen());
 
-  function lazy() {
-    if (location.hash === '#music') document.querySelectorAll('.sc[data-src]').forEach(d => { d.innerHTML = `<iframe title="Quiggle on SoundCloud" loading="lazy" allow="autoplay" src="${d.dataset.src}"></iframe>`; d.removeAttribute('data-src'); });
-  }
-  addEventListener('hashchange', lazy); lazy();
   addEventListener('hashchange', show);
   show();
 })();
